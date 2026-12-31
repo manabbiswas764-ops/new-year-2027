@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Surprise For You ✨</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #2d1457, #0b0618 75%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .lantern {
+      position: fixed;
+      bottom: -80px;
+      width: 28px;
+      height: 38px;
+      background: linear-gradient(180deg, #ffe08a, #ff8f3a);
+      border-radius: 6px 6px 12px 12px;
+      box-shadow: 0 0 22px rgba(255, 174, 66, 0.85);
+      opacity: 0.85;
+      z-index: 1;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(-3deg); opacity: 0; }
+      10% { opacity: 0.9; }
+      100% { transform: translateY(-120vh) translateX(30px) rotate(4deg); opacity: 0; }
+    }
+    .card {
+      position: relative;
+      z-index: 2;
+      width: min(92vw, 390px);
+      min-height: 540px;
+      padding: 32px 24px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      animation: fadeIn 0.8s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    h1 { font-size: 1.7rem; color: #ffe599; text-shadow: 0 0 14px rgba(255,229,153,0.45); }
+    p { font-size: 1.05rem; line-height: 1.6; color: #f3eaff; }
+    .polaroid {
+      background: #fff;
+      color: #2b1846;
+      padding: 10px 10px 26px;
+      border-radius: 6px;
+      width: 220px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      transform: rotate(-2deg);
+    }
+    .polaroid img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #ddd;
+      display: block;
+    }
+    .polaroid span {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .promises {
+      text-align: left;
+      list-style: none;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.98rem;
+    }
+    .promises li {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border-left: 3px solid #ffd166;
+    }
+    button {
+      margin-top: 8px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7eb3, #ffd166);
+      color: #210d3a;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 126, 179, 0.4);
+      transition: transform 0.2s;
+    }
+    button:hover { transform: scale(1.05); }
+    .controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <button class="controls" id="musicBtn" onclick="toggleMusic()">🔇 Play Music</button>
+  <audio id="bgMusic" src="song.mp3" loop></audio>
+
+  <div class="card" id="scene"></div>
+
+  <script>
+    // ====== EDIT YOUR TEXT & FILES HERE ======
+    const scenes = [
+      {
+        title: "Hey, Special One ✨",
+        text: "I made a little night sky just for you to welcome 2027 together.",
+        btn: "Open Surprise"
+      },
+      {
+        title: "Thank You For 2026 💜",
+        text: "Every laugh, every late-night talk, and every quiet moment with you meant the world to me.",
+        btn: "Next"
+      },
+      {
+        title: "My Favorite Memory 📸",
+        photo: "photo1.jpg",
+        caption: "Still one of my favorite days ✨",
+        btn: "Next"
+      },
+      {
+        title: "Another Moment With You 💫",
+        photo: "photo2.jpg",
+        caption: "Always smiling with you",
+        btn: "Next"
+      },
+      {
+        title: "What I Promise You in 2027 🥂",
+        promises: [
+          "To listen closely and always be in your corner",
+          "To celebrate your little wins as loudly as the big ones",
+          "To make even more unforgettable memories together"
+        ],
+        btn: "One Last Note"
+      },
+      {
+        title: "Happy New Year 2027! 🎆",
+        text: "Here's to us, to new adventures, and to a brighter year ahead. — Yours always",
+        btn: "Replay"
+      }
+    ];
+    // =========================================
+
+    let current = 0;
+    const sceneEl = document.getElementById("scene");
+    const audio = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+
+    function renderScene() {
+      const s = scenes[current];
+      let html = `<h1>${s.title}</h1>`;
+      if (s.text) html += `<p>${s.text}</p>`;
+      if (s.photo) {
+        html += `<div class="polaroid"><img src="${s.photo}" alt="memory" /><span>${s.caption || ""}</span></div>`;
+      }
+      if (s.promises) {
+        html += `<ul class="promises">${s.promises.map(p => `<li>✨ ${p}</li>`).join("")}</ul>`;
+      }
+      html += `<button onclick="nextScene()">${s.btn}</button>`;
+      sceneEl.innerHTML = html;
+      sceneEl.style.animation = "none";
+      void sceneEl.offsetWidth;
+      sceneEl.style.animation = "fadeIn 0.8s ease";
+    }
+
+    function nextScene() {
+      if (current === 0 && audio.paused) {
+        audio.play().then(() => musicBtn.textContent = "🔊 Pause Music").catch(() => {});
+      }
+      current = (current + 1) % scenes.length;
+      renderScene();
+    }
+
+    function toggleMusic() {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        musicBtn.textContent = "🔊 Pause Music";
+      } else {
+        audio.pause();
+        musicBtn.textContent = "🔇 Play Music";
+      }
+    }
+
+    // Floating sky lanterns
+    for (let i = 0; i < 10; i++) {
+      const l = document.createElement("div");
+      l.className = "lantern";
+      l.style.left = Math.random() * 100 + "vw";
+      l.style.animationDuration = 12 + Math.random() * 10 + "s";
+      l.style.animationDelay = Math.random() * 10 + "s";
+      document.body.appendChild(l);
+    }
+
+    // Stars & simple fireworks canvas
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    function resize() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    }
+    resize();
+    addEventListener("resize", resize);
+
+    const stars = Array.from({ length: 80 }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 1.8 + 0.4,
+      a: Math.random()
+    }));
+
+    const sparks = [];
+    function burst() {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height * 0.5;
+      const color = `hsl(${Math.random() * 360}, 90%, 70%)`;
+      for (let i = 0; i < 24; i++) {
+        const ang = (Math.PI * 2 * i) / 24;
+        const spd = 1.5 + Math.random() * 2.5;
+        sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 60, color });
+      }
+    }
+    setInterval(burst, 1800);
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.a += 0.02;
+        ctx.fillStyle = `rgba(255,255,255,${0.3 + Math.abs(Math.sin(s.a)) * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(p.life / 60, 0);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.life <= 0) sparks.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    animate();
+    renderScene();
+  </script>
+</body>
+</html>
